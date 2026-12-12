@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "source": "github-discussions",
+  "category": "show-and-tell",
+  "items": {
+    "prompts/concise-engineer.json": {
+      "likes": 1,
+      "upvotes": 1,
+      "reactions": 0,
+      "comments": 0,
+      "discussionNumber": 1,
+      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/1"
+    },
+    "registry/local-whisper-stt.json": {
+      "likes": 1,
+      "upvotes": 1,
+      "reactions": 0,
+      "comments": 0,
+      "discussionNumber": 2,
+      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/2"
+    },
+    "registry/siliconflow-sensevoice-stt.json": {
+      "likes": 1,
+      "upvotes": 1,
+      "reactions": 0,
+      "comments": 0,
+      "discussionNumber": 3,
+      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/3"
+    },
+    "themes/eye-care-green.json": {
+      "likes": 1,
+      "upvotes": 1,
+      "reactions": 0,
+      "comments": 0,
+      "discussionNumber": 4,
+      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/4"
+    },
+    "walls/destructive-rm-shield.json": {
+      "likes": 1,
+      "upvotes": 1,
+      "reactions": 0,
+      "comments": 0,
+      "discussionNumber": 5,
+      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/5"
+    },
+    "walls/git-publish-shield.json": {
+      "likes": 1,
+      "upvotes": 1,
+      "reactions": 0,
+      "comments": 0,
+      "discussionNumber": 6,
+      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/6"
+    }
+  }
+}

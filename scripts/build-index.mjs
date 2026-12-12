@@ -62,6 +62,7 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
 
   const allFiles = listAllSubmissionFiles(hubRoot)
   const stats = readHubStats(hubRoot)
+  const itemsMap = stats.items && typeof stats.items === 'object' ? stats.items : {}
   const likesMap = stats.likes && typeof stats.likes === 'object' ? stats.likes : {}
   const buckets = {
     themes: [],
@@ -74,8 +75,12 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
     const [dir, file] = rel.split('/')
     const slug = file.replace(/\.json$/, '')
     const data = readJson(path.join(hubRoot, rel))
-    const rawLikes = likesMap[rel] ?? likesMap[slug] ?? likesMap[data.id] ?? data.likes ?? 0
+    const itemStats = itemsMap[rel] && typeof itemsMap[rel] === 'object' ? itemsMap[rel] : null
+    const rawLikes = itemStats?.likes ?? likesMap[rel] ?? likesMap[slug] ?? likesMap[data.id] ?? data.likes ?? 0
     const likes = Math.max(0, Math.floor(Number(rawLikes) || 0))
+    const comments = Math.max(0, Math.floor(Number(itemStats?.comments ?? data.comments ?? 0) || 0))
+    const discussionNumber = Number(itemStats?.discussionNumber || 0)
+    const discussionUrl = String(itemStats?.discussionUrl || '')
     const updatedAt = resolveFileUpdatedAtMs(hubRoot, rel)
     const baseEntry = {
       id: String(data.id || slug),
@@ -86,6 +91,9 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
       ...(data.author ? { author: String(data.author) } : {}),
       schema: String(data.schema || (dir === CATEGORY_DIRS.theme ? 'custom-skin-v1' : '')),
       likes,
+      comments,
+      ...(discussionNumber > 0 ? { discussionNumber } : {}),
+      ...(discussionUrl ? { discussionUrl } : {}),
       updatedAt,
       path: rel,
       rawUrl: `${RAW_BASE}/${rel}`,

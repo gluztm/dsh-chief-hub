@@ -9,6 +9,7 @@ on:
       - 'walls/**'
       - 'registry/*.json'
       - '!registry/index.json'
+      - '!registry/stats.json'
       - 'scripts/**'
   workflow_dispatch:
 

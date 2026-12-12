@@ -317,7 +317,7 @@ export function listAllSubmissionFiles(hubRoot = HUB_ROOT) {
     for (const ent of entries) {
       if (!ent.isFile()) continue
       if (ent.name === 'README.md') continue
-      if (dir === 'registry' && ent.name === 'index.json') continue
+      if (dir === 'registry' && (ent.name === 'index.json' || ent.name === 'stats.json')) continue
       files.push(`${dir}/${ent.name}`)
     }
   }
