@@ -9,6 +9,7 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import {
   CATEGORY_DIRS,
@@ -24,6 +25,34 @@ function readJson(absPath) {
   return JSON.parse(fs.readFileSync(absPath, 'utf8'))
 }
 
+function readHubStats(hubRoot) {
+  const statsPath = path.join(hubRoot, 'registry', 'stats.json')
+  if (!fs.existsSync(statsPath)) return {}
+  try {
+    const parsed = readJson(statsPath)
+    return parsed && typeof parsed === 'object' ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+function resolveFileUpdatedAtMs(hubRoot, relPath) {
+  try {
+    const out = execFileSync(
+      'git',
+      ['log', '-1', '--format=%ct', '--', relPath],
+      { cwd: hubRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    ).trim()
+    const sec = Number(out)
+    if (Number.isFinite(sec) && sec > 0) return sec * 1000
+  } catch {
+    // Fall back to filesystem mtime when git metadata is unavailable
+  }
+  const abs = path.join(hubRoot, relPath)
+  const stat = fs.statSync(abs)
+  return Math.floor(stat.mtimeMs / 1000) * 1000
+}
+
 export function generateRegistryIndex(hubRoot = HUB_ROOT) {
   const validation = validateRepository({ hubRoot })
   if (!validation.ok) {
@@ -32,6 +61,8 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
   }
 
   const allFiles = listAllSubmissionFiles(hubRoot)
+  const stats = readHubStats(hubRoot)
+  const likesMap = stats.likes && typeof stats.likes === 'object' ? stats.likes : {}
   const buckets = {
     themes: [],
     prompts: [],
@@ -43,6 +74,9 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
     const [dir, file] = rel.split('/')
     const slug = file.replace(/\.json$/, '')
     const data = readJson(path.join(hubRoot, rel))
+    const rawLikes = likesMap[rel] ?? likesMap[slug] ?? likesMap[data.id] ?? data.likes ?? 0
+    const likes = Math.max(0, Math.floor(Number(rawLikes) || 0))
+    const updatedAt = resolveFileUpdatedAtMs(hubRoot, rel)
     const baseEntry = {
       id: String(data.id || slug),
       slug,
@@ -51,6 +85,8 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
       official: Boolean(data.official),
       ...(data.author ? { author: String(data.author) } : {}),
       schema: String(data.schema || (dir === CATEGORY_DIRS.theme ? 'custom-skin-v1' : '')),
+      likes,
+      updatedAt,
       path: rel,
       rawUrl: `${RAW_BASE}/${rel}`,
     }

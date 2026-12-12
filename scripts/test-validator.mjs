@@ -26,6 +26,8 @@ assert.equal(index.counts.walls, 2)
 assert.equal(index.counts.plugins, 2)
 assert.equal(index.themes[0].id, 'eye-care-green')
 assert.equal(index.themes[0].official, true)
+assert.equal(Number.isInteger(index.themes[0].likes) && index.themes[0].likes >= 0, true)
+assert.equal(Number.isFinite(index.themes[0].updatedAt) && index.themes[0].updatedAt > 0, true)
 
 // 3. Theme validation: valid & malicious rejections
 const validTheme = validateParsedSubmission('theme', {
