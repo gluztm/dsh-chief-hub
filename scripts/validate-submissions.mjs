@@ -25,6 +25,7 @@ export const LOCAL_HTTP_RE = /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d{1,5})
 
 export const CATEGORY_DIRS = {
   theme: 'themes',
+  wallpaper: 'wallpapers',
   prompt: 'prompts',
   wall: 'walls',
   plugin: 'registry',
@@ -161,6 +162,45 @@ function validateTheme(obj, slug, errors) {
   return String(obj.id || slug)
 }
 
+const HUB_WALLPAPER_MEDIA_RE = /^https:\/\/(?:raw\.githubusercontent\.com\/gluztm\/dsh-chief-hub\/[A-Za-z0-9._/-]+\.(?:png|jpe?g|webp|gif|mp4|webm)|github\.com\/user-attachments\/assets\/[A-Za-z0-9-]+|user-images\.githubusercontent\.com\/[A-Za-z0-9._/-]+\.(?:png|jpe?g|webp|gif|mp4|webm))$/i
+
+function validateWallpaper(obj, slug, errors) {
+  if (obj.schema !== 'wallpaper/v1') {
+    errors.push(`wallpapers: expected schema "wallpaper/v1", got "${obj.schema || '(missing)'}"`)
+  }
+  if (typeof obj.name !== 'string' || !obj.name.trim()) {
+    errors.push('wallpapers: "name" must be a non-empty string')
+  }
+  if (obj.mediaType !== undefined && !['image', 'video'].includes(String(obj.mediaType))) {
+    errors.push('wallpapers: "mediaType" must be "image" or "video"')
+  }
+  const hasImg = typeof obj.bgImageUrl === 'string' && obj.bgImageUrl.trim() !== ''
+  if (!hasImg) {
+    errors.push('wallpapers: must provide real "bgImageUrl" (GitHub user-attachments or dsh-chief-hub raw media URL)')
+  } else if (!HUB_WALLPAPER_MEDIA_RE.test(obj.bgImageUrl.trim())) {
+    errors.push('wallpapers: "bgImageUrl" must be a GitHub attachment (github.com/user-attachments/assets/...) or raw.githubusercontent.com/gluztm/dsh-chief-hub media URL')
+  }
+  if (obj.bgImageOpacity !== undefined) {
+    const n = Number(obj.bgImageOpacity)
+    if (!Number.isFinite(n) || n < 0.06 || n > 0.80) {
+      errors.push('wallpapers: "bgImageOpacity" must be between 0.06 and 0.80')
+    }
+  }
+  if (obj.bgImageBlur !== undefined) {
+    const n = Number(obj.bgImageBlur)
+    if (!Number.isFinite(n) || n < 0 || n > 32) {
+      errors.push('wallpapers: "bgImageBlur" must be between 0 and 32')
+    }
+  }
+  if (obj.bgImageDim !== undefined) {
+    const n = Number(obj.bgImageDim)
+    if (!Number.isFinite(n) || n < 0 || n > 0.65) {
+      errors.push('wallpapers: "bgImageDim" must be between 0 and 0.65')
+    }
+  }
+  return String(obj.id || slug)
+}
+
 function validatePrompt(obj, slug, errors) {
   if (obj.schema !== 'PROMPTS.json') {
     errors.push(`prompts: expected schema "PROMPTS.json", got "${obj.schema || '(missing)'}"`)
@@ -234,6 +274,7 @@ function validateGuardWall(obj, slug, errors) {
 function validateRegistryEntry(obj, slug, errors) {
   const allowedSchemas = new Set([
     'dsh-chief.extension/v1',
+    'dsh-chief.provider/v1',
     'stt-provider/v1',
   ])
   if (!allowedSchemas.has(obj.schema)) {
@@ -266,6 +307,7 @@ export function validateParsedSubmission(category, obj, slug = 'submission') {
 
   let id = slug
   if (category === 'theme') id = validateTheme(obj, slug, errors)
+  else if (category === 'wallpaper') id = validateWallpaper(obj, slug, errors)
   else if (category === 'prompt') id = validatePrompt(obj, slug, errors)
   else if (category === 'wall') id = validateGuardWall(obj, slug, errors)
   else if (category === 'plugin') id = validateRegistryEntry(obj, slug, errors)

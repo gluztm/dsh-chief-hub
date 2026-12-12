@@ -15,7 +15,7 @@
 | `themes/*.json` | `custom-skin-v1` | 自定义面板主题色板（默认官方护眼柔绿 + 社区高颜值配色） | `^[a-z0-9][a-z0-9_-]{1,47}\.json$` |
 | `prompts/*.json` | `PROMPTS.json` | 助手记忆提炼与召回提示词覆盖包（严格 `@lead` 0 字节隔离） | `^[a-z0-9][a-z0-9_-]{1,47}\.json$` |
 | `walls/*.json` | `guard-wall/v1` | 执行前物理安全拦截墙规则包（命令/路径/工具禁令，支持面板一键导入） | `^[a-z0-9][a-z0-9_-]{1,47}\.json$` |
-| `registry/*.json` | `dsh-chief.extension/v1` / `stt-provider/v1` | 伴侣插件与开放语音识别 STT 引擎模板（`registry/index.json` 为 CI 自动生成，禁止手改） | `^[a-z0-9][a-z0-9_-]{1,47}\.json$` |
+| `registry/*.json` | `dsh-chief.extension/v1` / `dsh-chief.provider/v1` | 卫星插件与外接记忆桥接（`registry/index.json` 为 CI 自动生成，禁止手改） | `^[a-z0-9][a-z0-9_-]{1,47}\.json$` |
 
 ## 两种投稿方式
 

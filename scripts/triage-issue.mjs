@@ -17,6 +17,7 @@ import {
 
 const LABEL_BY_CATEGORY = {
   theme: 'community-theme',
+  wallpaper: 'community-wallpaper',
   prompt: 'community-prompt',
   wall: 'community-wall',
   plugin: 'community-plugin',
@@ -46,15 +47,17 @@ export function extractJsonBlockFromIssue(body = '') {
 export function inferCategoryFromIssue({ title = '', body = '', parsed = null } = {}) {
   const schema = parsed && typeof parsed.schema === 'string' ? parsed.schema : ''
   if (schema === 'custom-skin-v1') return 'theme'
+  if (schema === 'wallpaper/v1') return 'wallpaper'
   if (schema === 'PROMPTS.json') return 'prompt'
   if (schema === 'guard-wall/v1') return 'wall'
   if (schema === 'dsh-chief.extension/v1' || schema === 'stt-provider/v1') return 'plugin'
 
   const combined = `${title}\n${body}`
+  if (/\[Community Wallpaper\]|wallpapers\/\*\.json|壁纸背景/i.test(combined)) return 'wallpaper'
   if (/\[Community Theme\]|themes\/\*\.json|主题色板/i.test(combined)) return 'theme'
   if (/\[Community Prompts?\]|prompts\/\*\.json|提示词包/i.test(combined)) return 'prompt'
   if (/\[Community Guard Wall\]|walls\/\*\.json|安全拦截墙/i.test(combined)) return 'wall'
-  if (/\[Community Plugin\]|registry\/\*\.json|伴侣插件|stt/i.test(combined)) return 'plugin'
+  if (/\[Community Plugin\]|registry\/\*\.json|卫星插件|伴侣插件|stt/i.test(combined)) return 'plugin'
   return 'theme'
 }
 

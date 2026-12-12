@@ -16,16 +16,44 @@ import { triageIssueContent } from './triage-issue.mjs'
 // 1. Full repository seed validation passes
 const repoReport = validateRepository({ hubRoot: HUB_ROOT })
 assert.equal(repoReport.ok, true, `Expected seed repo to pass: ${JSON.stringify(repoReport)}`)
-assert.equal(repoReport.checkedCount, 6)
+assert.equal(repoReport.checkedCount, 8)
 
 // 2. Index generation produces deterministic counts
 const index = generateRegistryIndex(HUB_ROOT)
 assert.equal(index.counts.themes, 1)
+assert.equal(index.counts.wallpapers, 0)
 assert.equal(index.counts.prompts, 1)
-assert.equal(index.counts.walls, 2)
-assert.equal(index.counts.plugins, 2)
+assert.equal(index.counts.walls, 5)
+assert.equal(index.counts.plugins, 1)
 assert.equal(index.themes[0].id, 'eye-care-green')
 assert.equal(index.themes[0].official, true)
+
+// 2b. Wallpaper validation: real GitHub attachment image/video & malicious host rejection
+const validWp = validateParsedSubmission('wallpaper', {
+  schema: 'wallpaper/v1',
+  id: 'sakura-loop',
+  name: '樱花雨夜',
+  mediaType: 'video',
+  bgImageUrl: 'https://github.com/user-attachments/assets/12345678-abcd-ef01-2345-6789abcdef01',
+  bgImageOpacity: 0.34,
+  bgImageBlur: 2,
+  bgImageDim: 0.1,
+})
+assert.equal(validWp.ok, true)
+
+const badWpCss = validateParsedSubmission('wallpaper', {
+  schema: 'wallpaper/v1',
+  name: 'Missing URL WP',
+  bgGradient: 'linear-gradient(145deg, #0d1a13, #162a1e)',
+})
+assert.equal(badWpCss.ok, false)
+
+const badWpHost = validateParsedSubmission('wallpaper', {
+  schema: 'wallpaper/v1',
+  name: 'External Host WP',
+  bgImageUrl: 'https://evil.test/bg.png',
+})
+assert.equal(badWpHost.ok, false)
 assert.equal(Number.isInteger(index.themes[0].likes) && index.themes[0].likes >= 0, true)
 assert.equal(Number.isInteger(index.themes[0].comments) && index.themes[0].comments >= 0, true)
 assert.equal(Number.isFinite(index.themes[0].updatedAt) && index.themes[0].updatedAt > 0, true)

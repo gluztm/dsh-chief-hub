@@ -1,0 +1,18 @@
+{
+  "schema": "guard-wall/v1",
+  "id": "git-safety-shield",
+  "title": "高危操作防误删",
+  "titleEn": "Block Destructive Git Ops",
+  "official": true,
+  "author": "@gluztm",
+  "ruleType": "forbid_cmd",
+  "scope": "global",
+  "patterns": [
+    "git push --force",
+    "git push -f",
+    "git reset --hard",
+    "git clean -f",
+    "git branch -D"
+  ],
+  "reason": "拦住强推覆盖、强行清空本地改动和强删分支等不可逆操作"
+}

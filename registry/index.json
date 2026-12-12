@@ -3,9 +3,10 @@
   "repo": "gluztm/dsh-chief-hub",
   "counts": {
     "themes": 1,
+    "wallpapers": 0,
     "prompts": 1,
-    "walls": 2,
-    "plugins": 2
+    "walls": 5,
+    "plugins": 1
   },
   "themes": [
     {
@@ -37,6 +38,7 @@
       "moodNote": "官方低疲劳护眼绿色调，长时间专注阅读与协作更舒适"
     }
   ],
+  "wallpapers": [],
   "prompts": [
     {
       "id": "concise-engineer",
@@ -113,52 +115,107 @@
       ],
       "scope": "global",
       "reason": "未经用户明确授权禁止推送代码、强推重置或发布 npm 包"
+    },
+    {
+      "id": "git-safety-shield",
+      "slug": "git-safety-shield",
+      "name": "高危操作防误删",
+      "official": true,
+      "author": "@gluztm",
+      "schema": "guard-wall/v1",
+      "likes": 0,
+      "comments": 0,
+      "updatedAt": 1797088643000,
+      "path": "walls/git-safety-shield.json",
+      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/walls/git-safety-shield.json",
+      "title": "高危操作防误删",
+      "ruleType": "forbid_cmd",
+      "patterns": [
+        "git push --force",
+        "git push -f",
+        "git reset --hard",
+        "git clean -f",
+        "git branch -D"
+      ],
+      "scope": "global",
+      "reason": "拦住强推覆盖、强行清空本地改动和强删分支等不可逆操作"
+    },
+    {
+      "id": "readonly-audit-shield",
+      "slug": "readonly-audit-shield",
+      "name": "只读看代码模式",
+      "official": true,
+      "author": "@gluztm",
+      "schema": "guard-wall/v1",
+      "likes": 0,
+      "comments": 0,
+      "updatedAt": 1797088643000,
+      "path": "walls/readonly-audit-shield.json",
+      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/walls/readonly-audit-shield.json",
+      "title": "只读看代码模式",
+      "ruleType": "forbid_tool",
+      "patterns": [
+        "write_file",
+        "edit_file",
+        "write",
+        "edit",
+        "apply_patch",
+        "delete_file",
+        "remove_file"
+      ],
+      "scope": "workspace",
+      "reason": "只想让 AI 看代码、查问题或出方案时打开，彻底禁止改文件和删文件"
+    },
+    {
+      "id": "secret-files-shield",
+      "slug": "secret-files-shield",
+      "name": "涉密文件防泄露",
+      "official": true,
+      "author": "@gluztm",
+      "schema": "guard-wall/v1",
+      "likes": 0,
+      "comments": 0,
+      "updatedAt": 1797088643000,
+      "path": "walls/secret-files-shield.json",
+      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/walls/secret-files-shield.json",
+      "title": "涉密文件防泄露",
+      "ruleType": "forbid_path",
+      "patterns": [
+        ".env",
+        ".env.*",
+        ".npmrc",
+        ".netrc",
+        "*.pem",
+        "*.key",
+        "id_rsa",
+        "id_ed25519",
+        "credentials.json",
+        "credentials.yaml",
+        "credentials.yml",
+        "secrets.*",
+        ".aws/credentials"
+      ],
+      "scope": "global",
+      "reason": "保护密码、密钥与凭据文件，防止 AI 误读泄露或误改"
     }
   ],
   "plugins": [
     {
-      "id": "local-whisper-stt",
-      "slug": "local-whisper-stt",
-      "name": "本机 Whisper HTTP 引擎模板",
-      "nameEn": "Local Whisper HTTP Template",
+      "id": "memory-keeper-vault-readonly",
+      "slug": "memory-keeper-vault-readonly",
+      "name": "dsh-memory-keeper 只读挂给参谋长（不挂主对话）",
+      "nameEn": "dsh-memory-keeper Vault Bridge (Chief-Only)",
       "official": true,
       "author": "@gluztm",
-      "schema": "stt-provider/v1",
-      "likes": 1,
+      "schema": "dsh-chief.provider/v1",
+      "likes": 0,
       "comments": 0,
-      "discussionNumber": 2,
-      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/2",
-      "updatedAt": 1797071988000,
-      "path": "registry/local-whisper-stt.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/registry/local-whisper-stt.json",
+      "updatedAt": 1797082249000,
+      "path": "registry/memory-keeper-vault-readonly.json",
+      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/registry/memory-keeper-vault-readonly.json",
       "version": "1.0.0",
-      "provider": "local-http",
-      "endpoint": "http://127.0.0.1:8787/transcribe",
-      "payloadMode": "multipart",
-      "fieldName": "file",
-      "localHttpTextPath": "text",
-      "description": "兼容 FastAPI / faster-whisper-server 的本机离线语音识别微服务模板"
-    },
-    {
-      "id": "siliconflow-sensevoice-stt",
-      "slug": "siliconflow-sensevoice-stt",
-      "name": "硅基流动 SenseVoice 语音模板",
-      "nameEn": "SiliconFlow SenseVoice STT",
-      "official": true,
-      "author": "@gluztm",
-      "schema": "stt-provider/v1",
-      "likes": 1,
-      "comments": 0,
-      "discussionNumber": 3,
-      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/3",
-      "updatedAt": 1797071988000,
-      "path": "registry/siliconflow-sensevoice-stt.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/registry/siliconflow-sensevoice-stt.json",
-      "version": "1.0.0",
-      "provider": "openai-compatible",
-      "endpoint": "https://api.siliconflow.cn/v1",
-      "model": "FunAudioLLM/SenseVoiceSmall",
-      "description": "国内直连低延迟 OpenAI 兼容语音识别预设（填入自有 API Key 环境变量即可探测启用）"
+      "repo": "https://github.com/flywalker68/dsh-memory-keeper",
+      "description": "在参谋长「记忆 → 外接记忆」选 markdown-vault 并指向 ~/.dsh/memory，让参谋长只读检索 dsh-memory-keeper 原文库，主对话 @lead 保持 0 字节隔离"
     }
   ]
 }

@@ -1,0 +1,34 @@
+name: 🖼️ 投稿壁纸 / Submit Wallpaper
+description: 投稿 wallpaper/v1 静态图、GIF 或动态视频壁纸（支持自动初审与 /publish 转 PR）
+title: "[Community Wallpaper] "
+labels: ["community-wallpaper"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先将图片 / GIF / 视频拖进下方文本框（GitHub 会自动生成 `https://github.com/user-attachments/assets/...` 链接），再把该链接填入 JSON 的 `bgImageUrl` 字段。提交后机器人将在数秒内完成 Schema 与安全校验。
+  - type: textarea
+    id: payload
+    attributes:
+      label: 壁纸 JSON (`wallpaper/v1`)
+      description: 须提供真实图片/GIF/视频的 GitHub 托管链接（不接受纯色渐变充当壁纸）
+      value: |
+        ```json
+        {
+          "schema": "wallpaper/v1",
+          "id": "my-wallpaper-slug",
+          "name": "我的壁纸名称",
+          "nameEn": "My Wallpaper",
+          "author": "@your-github",
+          "tags": ["风景", "护眼"],
+          "mediaType": "image",
+          "bgImageUrl": "https://github.com/user-attachments/assets/replace-with-your-asset-id",
+          "bgImageOpacity": 0.28,
+          "bgImageBlur": 8,
+          "bgImageDim": 0.12,
+          "bgImageFit": "cover",
+          "moodNote": "一句话说明壁纸风格"
+        }
+        ```
+    validations:
+      required: true

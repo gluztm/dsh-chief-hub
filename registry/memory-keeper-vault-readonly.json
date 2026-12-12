@@ -1,0 +1,15 @@
+{
+  "schema": "dsh-chief.provider/v1",
+  "id": "memory-keeper-vault-readonly",
+  "name": "dsh-memory-keeper 只读挂给参谋长（不挂主对话）",
+  "nameEn": "dsh-memory-keeper Vault Bridge (Chief-Only)",
+  "official": true,
+  "author": "@gluztm",
+  "version": "1.0.0",
+  "repo": "https://github.com/flywalker68/dsh-memory-keeper",
+  "connector": "markdown-vault",
+  "vaultPath": "~/.dsh/memory",
+  "readOnly": true,
+  "tags": ["记忆", "只读", "零冲突"],
+  "description": "在参谋长「记忆 → 外接记忆」选 markdown-vault 并指向 ~/.dsh/memory，让参谋长只读检索 dsh-memory-keeper 原文库，主对话 @lead 保持 0 字节隔离"
+}

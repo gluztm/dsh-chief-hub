@@ -53,22 +53,27 @@ jobs:
             });
 
             const changedPaths = files.map(f => f.filename);
-            const allowedContentRe = /^(themes|prompts|walls|registry)\/[^/]+\.json$/;
+            const allowedContentRe = /^(themes|wallpapers|prompts|walls|registry)\/[^/]+\.json$/;
+            const protectedGenerated = new Set(['registry/index.json', 'registry/stats.json']);
             const scopeErrors = [];
             const contentFiles = [];
 
             for (const f of files) {
               const p = f.filename;
-              if (p === 'registry/index.json' && !isMaintainer) {
-                scopeErrors.push('`registry/index.json` 由 CI 自动维护，外部 PR 请勿手动修改。');
+              if (protectedGenerated.has(p) && !isMaintainer) {
+                scopeErrors.push(`\`${p}\` 由 CI 自动维护，外部 PR 请勿手动修改。`);
                 continue;
               }
-              if (allowedContentRe.test(p) && p !== 'registry/index.json') {
-                if (f.status !== 'removed') contentFiles.push(p);
+              if (allowedContentRe.test(p) && !protectedGenerated.has(p)) {
+                if (f.status === 'removed' && !isMaintainer) {
+                  scopeErrors.push(`外部投稿 PR 不允许删除已有条目 \`${p}\`。`);
+                } else if (f.status !== 'removed') {
+                  contentFiles.push(p);
+                }
                 continue;
               }
               if (!isMaintainer) {
-                scopeErrors.push(`外部投稿仅允许修改 4 类内容目录 JSON 文件，不允许改动 \`${p}\`。`);
+                scopeErrors.push(`外部投稿仅允许新增/修改 5 类内容目录 JSON 文件（themes/wallpapers/prompts/walls/registry），不允许改动 \`${p}\`。`);
               }
             }
 
@@ -112,6 +117,7 @@ jobs:
             const passed = scopeErrors.length === 0 && valReport.ok;
             const catLabelMap = {
               theme: 'community-theme',
+              wallpaper: 'community-wallpaper',
               prompt: 'community-prompt',
               wall: 'community-wall',
               plugin: 'community-plugin',

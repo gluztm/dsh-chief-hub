@@ -66,6 +66,7 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
   const likesMap = stats.likes && typeof stats.likes === 'object' ? stats.likes : {}
   const buckets = {
     themes: [],
+    wallpapers: [],
     prompts: [],
     walls: [],
     plugins: [],
@@ -112,6 +113,17 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
         serifTitle: Boolean(data.serifTitle),
         moodNote: String(data.moodNote || ''),
       })
+    } else if (dir === CATEGORY_DIRS.wallpaper) {
+      buckets.wallpapers.push({
+        ...baseEntry,
+        mediaType: String(data.mediaType || (/\.(?:mp4|webm|mov)$/i.test(String(data.bgImageUrl || '')) ? 'video' : 'image')),
+        bgImageUrl: String(data.bgImageUrl || ''),
+        bgImageOpacity: Number(data.bgImageOpacity ?? 0.30),
+        bgImageBlur: Number(data.bgImageBlur ?? 0),
+        bgImageDim: Number(data.bgImageDim ?? 0.08),
+        bgImageFit: String(data.bgImageFit || 'cover'),
+        moodNote: String(data.moodNote || ''),
+      })
     } else if (dir === CATEGORY_DIRS.prompt) {
       buckets.prompts.push({
         ...baseEntry,
@@ -154,6 +166,7 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
     repo: REPO_SLUG,
     counts: {
       themes: buckets.themes.length,
+      wallpapers: buckets.wallpapers.length,
       prompts: buckets.prompts.length,
       walls: buckets.walls.length,
       plugins: buckets.plugins.length,

@@ -1,0 +1,20 @@
+{
+  "schema": "guard-wall/v1",
+  "id": "readonly-audit-shield",
+  "title": "只读看代码模式",
+  "titleEn": "Read-Only Code Review",
+  "official": true,
+  "author": "@gluztm",
+  "ruleType": "forbid_tool",
+  "scope": "workspace",
+  "patterns": [
+    "write_file",
+    "edit_file",
+    "write",
+    "edit",
+    "apply_patch",
+    "delete_file",
+    "remove_file"
+  ],
+  "reason": "只想让 AI 看代码、查问题或出方案时打开，彻底禁止改文件和删文件"
+}
