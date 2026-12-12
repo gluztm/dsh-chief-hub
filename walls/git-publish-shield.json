@@ -1,0 +1,18 @@
+{
+  "schema": "guard-wall/v1",
+  "id": "git-publish-shield",
+  "name": "防误推仓与发版红线墙",
+  "nameEn": "Git Push & Publish Shield",
+  "official": true,
+  "author": "@gluztm",
+  "title": "防误推仓与发版红线墙",
+  "ruleType": "forbid_cmd",
+  "patterns": [
+    "git push",
+    "git push --force",
+    "npm publish",
+    "git reset --hard"
+  ],
+  "scope": "global",
+  "reason": "未经用户明确授权禁止推送代码、强推重置或发布 npm 包"
+}

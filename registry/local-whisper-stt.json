@@ -3,6 +3,7 @@
   "id": "local-whisper-stt",
   "name": "本机 Whisper HTTP 引擎模板",
   "nameEn": "Local Whisper HTTP Template",
+  "official": true,
   "author": "@gluztm",
   "version": "1.0.0",
   "provider": "local-http",

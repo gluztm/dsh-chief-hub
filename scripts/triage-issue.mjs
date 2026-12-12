@@ -2,9 +2,6 @@
 /**
  * triage-issue.mjs — Extracts JSON submission from a GitHub Issue title/body,
  * runs schema & security checks, and returns target path + Markdown review summary.
- *
- * Usage:
- *   node scripts/triage-issue.mjs --title "..." --body-file issue.md [--json]
  */
 
 import fs from 'node:fs'
@@ -21,8 +18,7 @@ import {
 const LABEL_BY_CATEGORY = {
   theme: 'community-theme',
   prompt: 'community-prompt',
-  pet: 'community-pet',
-  tavern: 'community-tavern',
+  wall: 'community-wall',
   plugin: 'community-plugin',
 }
 
@@ -51,26 +47,25 @@ export function inferCategoryFromIssue({ title = '', body = '', parsed = null } 
   const schema = parsed && typeof parsed.schema === 'string' ? parsed.schema : ''
   if (schema === 'custom-skin-v1') return 'theme'
   if (schema === 'PROMPTS.json') return 'prompt'
-  if (schema === 'chief-pet-pack/v1') return 'pet'
-  if (schema === 'chief-tavern-pack/v1') return 'tavern'
+  if (schema === 'guard-wall/v1') return 'wall'
   if (schema === 'dsh-chief.extension/v1' || schema === 'stt-provider/v1') return 'plugin'
 
   const combined = `${title}\n${body}`
   if (/\[Community Theme\]|themes\/\*\.json|主题色板/i.test(combined)) return 'theme'
   if (/\[Community Prompts?\]|prompts\/\*\.json|提示词包/i.test(combined)) return 'prompt'
-  if (/\[Community Pet Pack\]|pet-packs\/|桌宠资产/i.test(combined)) return 'pet'
-  if (/\[Community Tavern\]|tavern-packs\/|酒馆/i.test(combined)) return 'tavern'
-  if (/\[Community Plugin\]|registry\/\*\.json|伴侣插件/i.test(combined)) return 'plugin'
+  if (/\[Community Guard Wall\]|walls\/\*\.json|安全拦截墙/i.test(combined)) return 'wall'
+  if (/\[Community Plugin\]|registry\/\*\.json|伴侣插件|stt/i.test(combined)) return 'plugin'
   return 'theme'
 }
 
 export function triageIssueContent({ title = '', body = '', issueNumber = null, hubRoot = HUB_ROOT } = {}) {
   const blocks = extractJsonBlockFromIssue(body)
   if (blocks.length === 0) {
+    const fallbackCat = inferCategoryFromIssue({ title, body })
     return {
       ok: false,
-      category: inferCategoryFromIssue({ title, body }),
-      label: LABEL_BY_CATEGORY[inferCategoryFromIssue({ title, body })],
+      category: fallbackCat,
+      label: LABEL_BY_CATEGORY[fallbackCat],
       targetPath: null,
       errors: ['No ```json ... ``` fenced block found in issue body.'],
       markdown: [
@@ -119,7 +114,7 @@ export function triageIssueContent({ title = '', body = '', issueNumber = null, 
   const category = inferCategoryFromIssue({ title, body, parsed })
   const dir = CATEGORY_DIRS[category] || 'themes'
   const fallbackSlug = issueNumber ? `issue-${issueNumber}` : 'community-item'
-  const slug = slugifySubmission(parsed.id || parsed.nameEn || parsed.name || fallbackSlug, fallbackSlug)
+  const slug = slugifySubmission(parsed.id || parsed.nameEn || parsed.name || parsed.title || fallbackSlug, fallbackSlug)
   const targetPath = `${dir}/${slug}.json`
 
   const res = validateParsedSubmission(category, parsed, slug)

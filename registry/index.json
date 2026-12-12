@@ -1,223 +1,35 @@
 {
-  "version": 1,
+  "version": 2,
   "repo": "gluztm/dsh-chief-hub",
   "counts": {
-    "themes": 10,
+    "themes": 1,
     "prompts": 1,
-    "petPacks": 1,
-    "tavernPacks": 1,
-    "plugins": 1
+    "walls": 2,
+    "plugins": 2
   },
   "themes": [
     {
-      "id": "amber-sunset",
-      "slug": "amber-sunset",
-      "name": "琥珀落日",
-      "nameEn": "Sunset",
+      "id": "eye-care-green",
+      "slug": "eye-care-green",
+      "name": "护眼柔绿",
+      "nameEn": "Eye-Care Green",
+      "official": true,
       "author": "@gluztm",
       "schema": "custom-skin-v1",
-      "path": "themes/amber-sunset.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/themes/amber-sunset.json",
-      "tags": [
-        "暖橘",
-        "黄昏"
-      ],
-      "accentHex": "#eb8a3e",
-      "secondaryHex": "#48b8a6",
-      "warmHex": "#f0c458",
-      "bgTintHex": "#1d1510",
-      "radius": "round",
-      "serifTitle": false,
-      "moodNote": "琥珀落日与松石青"
-    },
-    {
-      "id": "arctic-aurora",
-      "slug": "arctic-aurora",
-      "name": "极光冰川",
-      "nameEn": "Aurora",
-      "author": "@gluztm",
-      "schema": "custom-skin-v1",
-      "path": "themes/arctic-aurora.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/themes/arctic-aurora.json",
-      "tags": [
-        "清透",
-        "北欧"
-      ],
-      "accentHex": "#48b5e8",
-      "secondaryHex": "#3ee0a8",
-      "warmHex": "#9b87f5",
-      "bgTintHex": "#0c1722",
-      "radius": "round",
-      "serifTitle": false,
-      "moodNote": "北欧冰川晴蓝与极光薄荷"
-    },
-    {
-      "id": "bordeaux-velvet",
-      "slug": "bordeaux-velvet",
-      "name": "波尔多丝绒",
-      "nameEn": "Bordeaux",
-      "author": "@gluztm",
-      "schema": "custom-skin-v1",
-      "path": "themes/bordeaux-velvet.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/themes/bordeaux-velvet.json",
-      "tags": [
-        "复古",
-        "丝绒"
-      ],
-      "accentHex": "#d95f76",
-      "secondaryHex": "#d4a85c",
-      "warmHex": "#8ea8d9",
-      "bgTintHex": "#1c1014",
-      "radius": "round",
-      "serifTitle": true,
-      "moodNote": "复古丝绒暗红与香槟金"
-    },
-    {
-      "id": "dunhuang-azure",
-      "slug": "dunhuang-azure",
-      "name": "敦煌石青",
-      "nameEn": "Dunhuang",
-      "author": "@gluztm",
-      "schema": "custom-skin-v1",
-      "path": "themes/dunhuang-azure.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/themes/dunhuang-azure.json",
-      "tags": [
-        "东方",
-        "国风"
-      ],
-      "accentHex": "#38a3b8",
-      "secondaryHex": "#e6a84c",
-      "warmHex": "#e06c58",
-      "bgTintHex": "#0f1a20",
-      "radius": "round",
-      "serifTitle": true,
-      "moodNote": "敦煌石青配泥金朱砂"
-    },
-    {
-      "id": "graphite-mono",
-      "slug": "graphite-mono",
-      "name": "石墨极简",
-      "nameEn": "Graphite",
-      "author": "@gluztm",
-      "schema": "custom-skin-v1",
-      "path": "themes/graphite-mono.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/themes/graphite-mono.json",
-      "tags": [
-        "克制",
-        "极简"
-      ],
-      "accentHex": "#7b8ea8",
-      "secondaryHex": "#6db59c",
-      "warmHex": "#cfa668",
-      "bgTintHex": "#15171c",
-      "radius": "sharp",
-      "serifTitle": false,
-      "moodNote": "克制低饱和石墨银蓝"
-    },
-    {
-      "id": "kyoto-matcha",
-      "slug": "kyoto-matcha",
-      "name": "京都抹茶",
-      "nameEn": "Kyoto Matcha",
-      "author": "@gluztm",
-      "schema": "custom-skin-v1",
-      "path": "themes/kyoto-matcha.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/themes/kyoto-matcha.json",
+      "path": "themes/eye-care-green.json",
+      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/themes/eye-care-green.json",
       "tags": [
         "护眼",
-        "书卷"
+        "官方"
       ],
-      "accentHex": "#5fa876",
-      "secondaryHex": "#c49a6c",
-      "warmHex": "#e0b86b",
-      "bgTintHex": "#121b15",
-      "radius": "round",
-      "serifTitle": true,
-      "moodNote": "京都抹茶与原木古纸"
-    },
-    {
-      "id": "moss-forest",
-      "slug": "moss-forest",
-      "name": "苔藓森林",
-      "nameEn": "Moss",
-      "author": "@gluztm",
-      "schema": "custom-skin-v1",
-      "path": "themes/moss-forest.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/themes/moss-forest.json",
-      "tags": [
-        "自然",
-        "护眼"
-      ],
-      "accentHex": "#49b675",
-      "secondaryHex": "#5fb8c9",
-      "warmHex": "#d9b55c",
-      "bgTintHex": "#0e1914",
-      "radius": "sharp",
-      "serifTitle": false,
-      "moodNote": "深林松绿低疲劳色板"
-    },
-    {
-      "id": "neon-cyber",
-      "slug": "neon-cyber",
-      "name": "霓虹赛博",
-      "nameEn": "Cyber",
-      "author": "@gluztm",
-      "schema": "custom-skin-v1",
-      "path": "themes/neon-cyber.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/themes/neon-cyber.json",
-      "tags": [
-        "极客",
-        "霓虹"
-      ],
-      "accentHex": "#38d9f5",
-      "secondaryHex": "#c06cff",
-      "warmHex": "#ff5ca8",
-      "bgTintHex": "#0f1021",
-      "radius": "sharp",
-      "serifTitle": false,
-      "moodNote": "电光青紫赛博夜色"
-    },
-    {
-      "id": "sakura-mist",
-      "slug": "sakura-mist",
-      "name": "夜樱绯雾",
-      "nameEn": "Sakura Mist",
-      "author": "@gluztm",
-      "schema": "custom-skin-v1",
-      "path": "themes/sakura-mist.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/themes/sakura-mist.json",
-      "tags": [
-        "柔粉",
-        "夜色"
-      ],
-      "accentHex": "#e879a9",
-      "secondaryHex": "#7ccce6",
-      "warmHex": "#f2b866",
-      "bgTintHex": "#1b121c",
+      "accentHex": "#4ea874",
+      "secondaryHex": "#6ec492",
+      "warmHex": "#d9b85f",
+      "bgTintHex": "#0f1b14",
+      "ambientGlow": false,
       "radius": "round",
       "serifTitle": false,
-      "moodNote": "夜樱柔粉与冰青雾霭"
-    },
-    {
-      "id": "tide",
-      "slug": "tide",
-      "name": "潮汐蓝",
-      "nameEn": "Tide Blue",
-      "author": "@iridiumgit",
-      "schema": "custom-skin-v1",
-      "path": "themes/tide.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/themes/tide.json",
-      "tags": [
-        "经典",
-        "深海"
-      ],
-      "accentHex": "#7aaaf0",
-      "secondaryHex": "#35c98b",
-      "warmHex": "#f2bc68",
-      "bgTintHex": "#0b1420",
-      "radius": "round",
-      "serifTitle": false,
-      "moodNote": "深海潮汐社区配色"
+      "moodNote": "官方低疲劳护眼绿色调，长时间专注阅读与协作更舒适"
     }
   ],
   "prompts": [
@@ -226,6 +38,7 @@
       "slug": "concise-engineer",
       "name": "精简工程搭档模板",
       "nameEn": "Concise Engineering Partner",
+      "official": true,
       "author": "@gluztm",
       "schema": "PROMPTS.json",
       "path": "prompts/concise-engineer.json",
@@ -233,45 +46,53 @@
       "description": "强调先结论后依据、低噪声记忆召回引导词示范包",
       "slots": [
         "recall_inject"
-      ]
+      ],
+      "prompts": {
+        "recall_inject": "以下是截至 {{current_date}} 检索到的 {{memory_count}} 条高相关工程线索（优先对照当前现场代码实证，仅采信仍然成立的条目）："
+      }
     }
   ],
-  "petPacks": [
+  "walls": [
     {
-      "id": "pixel-shiba",
-      "slug": "pixel-shiba",
-      "name": "像素柴犬副官",
-      "nameEn": "Pixel Shiba Adjutant",
+      "id": "destructive-rm-shield",
+      "slug": "destructive-rm-shield",
+      "name": "防高危递归删除保护墙",
+      "nameEn": "Destructive Delete Shield",
+      "official": true,
       "author": "@gluztm",
-      "schema": "chief-pet-pack/v1",
-      "path": "pet-packs/pixel-shiba.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/pet-packs/pixel-shiba.json",
-      "version": "1.0.0",
-      "format": "spritesheet",
-      "states": [
-        "idle",
-        "working",
-        "blocked",
-        "happy"
-      ]
-    }
-  ],
-  "tavernPacks": [
+      "schema": "guard-wall/v1",
+      "path": "walls/destructive-rm-shield.json",
+      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/walls/destructive-rm-shield.json",
+      "title": "防高危递归删除保护墙",
+      "ruleType": "forbid_cmd",
+      "patterns": [
+        "rm -rf /",
+        "Remove-Item -Recurse -Force",
+        "del /s /q"
+      ],
+      "scope": "global",
+      "reason": "拦截可能导致不可逆数据丢失的高危递归删除指令"
+    },
     {
-      "id": "tactical-adjutant",
-      "slug": "tactical-adjutant",
-      "name": "银翼参谋",
-      "nameEn": "Silver Wing Adjutant",
+      "id": "git-publish-shield",
+      "slug": "git-publish-shield",
+      "name": "防误推仓与发版红线墙",
+      "nameEn": "Git Push & Publish Shield",
+      "official": true,
       "author": "@gluztm",
-      "schema": "chief-tavern-pack/v1",
-      "path": "tavern-packs/tactical-adjutant.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/tavern-packs/tactical-adjutant.json",
-      "version": "1.0.0",
-      "expressions": [
-        "focused",
-        "neutral",
-        "warning"
-      ]
+      "schema": "guard-wall/v1",
+      "path": "walls/git-publish-shield.json",
+      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/walls/git-publish-shield.json",
+      "title": "防误推仓与发版红线墙",
+      "ruleType": "forbid_cmd",
+      "patterns": [
+        "git push",
+        "git push --force",
+        "npm publish",
+        "git reset --hard"
+      ],
+      "scope": "global",
+      "reason": "未经用户明确授权禁止推送代码、强推重置或发布 npm 包"
     }
   ],
   "plugins": [
@@ -280,13 +101,34 @@
       "slug": "local-whisper-stt",
       "name": "本机 Whisper HTTP 引擎模板",
       "nameEn": "Local Whisper HTTP Template",
+      "official": true,
       "author": "@gluztm",
       "schema": "stt-provider/v1",
       "path": "registry/local-whisper-stt.json",
       "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/registry/local-whisper-stt.json",
       "version": "1.0.0",
       "provider": "local-http",
+      "endpoint": "http://127.0.0.1:8787/transcribe",
+      "payloadMode": "multipart",
+      "fieldName": "file",
+      "localHttpTextPath": "text",
       "description": "兼容 FastAPI / faster-whisper-server 的本机离线语音识别微服务模板"
+    },
+    {
+      "id": "siliconflow-sensevoice-stt",
+      "slug": "siliconflow-sensevoice-stt",
+      "name": "硅基流动 SenseVoice 语音模板",
+      "nameEn": "SiliconFlow SenseVoice STT",
+      "official": true,
+      "author": "@gluztm",
+      "schema": "stt-provider/v1",
+      "path": "registry/siliconflow-sensevoice-stt.json",
+      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/registry/siliconflow-sensevoice-stt.json",
+      "version": "1.0.0",
+      "provider": "openai-compatible",
+      "endpoint": "https://api.siliconflow.cn/v1",
+      "model": "FunAudioLLM/SenseVoiceSmall",
+      "description": "国内直连低延迟 OpenAI 兼容语音识别预设（填入自有 API Key 环境变量即可探测启用）"
     }
   ]
 }

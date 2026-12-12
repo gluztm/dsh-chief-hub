@@ -1,0 +1,24 @@
+name: 🛡️ 投稿安全拦截墙 / Submit Guard Wall
+description: 投稿 guard-wall/v1 执行前物理拦截规则包
+title: "[Community Guard Wall] "
+labels: ["community-wall"]
+body:
+  - type: textarea
+    id: payload
+    attributes:
+      label: 拦截墙规则 JSON (`guard-wall/v1`)
+      value: |
+        ```json
+        {
+          "schema": "guard-wall/v1",
+          "id": "my-guard-wall",
+          "title": "我的安全拦截墙",
+          "author": "@your-github",
+          "ruleType": "forbid_cmd",
+          "patterns": ["rm -rf"],
+          "scope": "global",
+          "reason": "拦截说明"
+        }
+        ```
+    validations:
+      required: true

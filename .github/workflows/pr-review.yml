@@ -53,7 +53,7 @@ jobs:
             });
 
             const changedPaths = files.map(f => f.filename);
-            const allowedContentRe = /^(themes|prompts|pet-packs|tavern-packs|registry)\/[^/]+\.json$/;
+            const allowedContentRe = /^(themes|prompts|walls|registry)\/[^/]+\.json$/;
             const scopeErrors = [];
             const contentFiles = [];
 
@@ -68,7 +68,7 @@ jobs:
                 continue;
               }
               if (!isMaintainer) {
-                scopeErrors.push(`外部投稿仅允许修改 5 类内容目录 JSON 文件，不允许改动 \`${p}\`。`);
+                scopeErrors.push(`外部投稿仅允许修改 4 类内容目录 JSON 文件，不允许改动 \`${p}\`。`);
               }
             }
 
@@ -113,8 +113,7 @@ jobs:
             const catLabelMap = {
               theme: 'community-theme',
               prompt: 'community-prompt',
-              pet: 'community-pet',
-              tavern: 'community-tavern',
+              wall: 'community-wall',
               plugin: 'community-plugin',
             };
             const desiredLabels = new Set();

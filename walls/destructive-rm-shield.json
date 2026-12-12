@@ -1,0 +1,17 @@
+{
+  "schema": "guard-wall/v1",
+  "id": "destructive-rm-shield",
+  "name": "防高危递归删除保护墙",
+  "nameEn": "Destructive Delete Shield",
+  "official": true,
+  "author": "@gluztm",
+  "title": "防高危递归删除保护墙",
+  "ruleType": "forbid_cmd",
+  "patterns": [
+    "rm -rf /",
+    "Remove-Item -Recurse -Force",
+    "del /s /q"
+  ],
+  "scope": "global",
+  "reason": "拦截可能导致不可逆数据丢失的高危递归删除指令"
+}

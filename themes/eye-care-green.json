@@ -1,0 +1,17 @@
+{
+  "schema": "custom-skin-v1",
+  "id": "eye-care-green",
+  "name": "护眼柔绿",
+  "nameEn": "Eye-Care Green",
+  "official": true,
+  "author": "@gluztm",
+  "tags": ["护眼", "官方"],
+  "accentHex": "#4ea874",
+  "secondaryHex": "#6ec492",
+  "warmHex": "#d9b85f",
+  "bgTintHex": "#0f1b14",
+  "ambientGlow": false,
+  "radius": "round",
+  "serifTitle": false,
+  "moodNote": "官方低疲劳护眼绿色调，长时间专注阅读与协作更舒适"
+}

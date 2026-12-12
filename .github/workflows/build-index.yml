@@ -6,8 +6,7 @@ on:
     paths:
       - 'themes/**'
       - 'prompts/**'
-      - 'pet-packs/**'
-      - 'tavern-packs/**'
+      - 'walls/**'
       - 'registry/*.json'
       - '!registry/index.json'
       - 'scripts/**'

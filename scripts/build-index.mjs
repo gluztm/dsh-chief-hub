@@ -35,8 +35,7 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
   const buckets = {
     themes: [],
     prompts: [],
-    petPacks: [],
-    tavernPacks: [],
+    walls: [],
     plugins: [],
   }
 
@@ -47,8 +46,9 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
     const baseEntry = {
       id: String(data.id || slug),
       slug,
-      name: String(data.name || slug),
+      name: String(data.name || data.title || slug),
       ...(data.nameEn ? { nameEn: String(data.nameEn) } : {}),
+      official: Boolean(data.official),
       ...(data.author ? { author: String(data.author) } : {}),
       schema: String(data.schema || (dir === CATEGORY_DIRS.theme ? 'custom-skin-v1' : '')),
       path: rel,
@@ -63,6 +63,7 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
         secondaryHex: data.secondaryHex || (data.tokens && data.tokens.secondary) || '',
         warmHex: data.warmHex || (data.tokens && data.tokens.warm) || '',
         bgTintHex: data.bgTintHex || (data.tokens && data.tokens.surface) || '',
+        ambientGlow: Boolean(data.ambientGlow),
         radius: data.radius || 'round',
         serifTitle: Boolean(data.serifTitle),
         moodNote: String(data.moodNote || ''),
@@ -72,19 +73,16 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
         ...baseEntry,
         description: String(data.description || ''),
         slots: data.prompts && typeof data.prompts === 'object' ? Object.keys(data.prompts).sort() : [],
+        ...(data.prompts && typeof data.prompts === 'object' ? { prompts: data.prompts } : {}),
       })
-    } else if (dir === CATEGORY_DIRS.pet) {
-      buckets.petPacks.push({
+    } else if (dir === CATEGORY_DIRS.wall) {
+      buckets.walls.push({
         ...baseEntry,
-        version: String(data.version || '1.0.0'),
-        format: String(data.format || 'spritesheet'),
-        states: Array.isArray(data.states) ? data.states : Object.keys(data.states || {}),
-      })
-    } else if (dir === CATEGORY_DIRS.tavern) {
-      buckets.tavernPacks.push({
-        ...baseEntry,
-        version: String(data.version || '1.0.0'),
-        expressions: data.expressions && typeof data.expressions === 'object' ? Object.keys(data.expressions).sort() : [],
+        title: String(data.title || data.name || slug),
+        ruleType: String(data.ruleType || 'forbid_cmd'),
+        patterns: Array.isArray(data.patterns) ? data.patterns.slice(0, 20) : [],
+        scope: String(data.scope || 'global'),
+        reason: String(data.reason || ''),
       })
     } else if (dir === CATEGORY_DIRS.plugin) {
       buckets.plugins.push({
@@ -93,6 +91,11 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
         ...(data.repo ? { repo: String(data.repo) } : {}),
         ...(data.npm ? { npm: String(data.npm) } : {}),
         ...(data.provider ? { provider: String(data.provider) } : {}),
+        ...(data.endpoint ? { endpoint: String(data.endpoint) } : {}),
+        ...(data.model ? { model: String(data.model) } : {}),
+        ...(data.payloadMode ? { payloadMode: String(data.payloadMode) } : {}),
+        ...(data.fieldName ? { fieldName: String(data.fieldName) } : {}),
+        ...(data.localHttpTextPath ? { localHttpTextPath: String(data.localHttpTextPath) } : {}),
         description: String(data.description || ''),
       })
     }
@@ -103,13 +106,12 @@ export function generateRegistryIndex(hubRoot = HUB_ROOT) {
   }
 
   return {
-    version: 1,
+    version: 2,
     repo: REPO_SLUG,
     counts: {
       themes: buckets.themes.length,
       prompts: buckets.prompts.length,
-      petPacks: buckets.petPacks.length,
-      tavernPacks: buckets.tavernPacks.length,
+      walls: buckets.walls.length,
       plugins: buckets.plugins.length,
     },
     ...buckets,
@@ -132,12 +134,12 @@ function main() {
       console.error('BUILD_INDEX CHECK FAILED: registry/index.json is out of sync; run `node scripts/build-index.mjs`')
       process.exit(1)
     }
-    console.log(`BUILD_INDEX_CHECK OK (themes=${indexObj.counts.themes}, prompts=${indexObj.counts.prompts}, pets=${indexObj.counts.petPacks}, tavern=${indexObj.counts.tavernPacks}, plugins=${indexObj.counts.plugins})`)
+    console.log(`BUILD_INDEX_CHECK OK (themes=${indexObj.counts.themes}, prompts=${indexObj.counts.prompts}, walls=${indexObj.counts.walls}, plugins=${indexObj.counts.plugins})`)
     return
   }
 
   fs.writeFileSync(outPath, serialized, 'utf8')
-  console.log(`BUILD_INDEX OK -> registry/index.json (themes=${indexObj.counts.themes}, prompts=${indexObj.counts.prompts}, pets=${indexObj.counts.petPacks}, tavern=${indexObj.counts.tavernPacks}, plugins=${indexObj.counts.plugins})`)
+  console.log(`BUILD_INDEX OK -> registry/index.json (themes=${indexObj.counts.themes}, prompts=${indexObj.counts.prompts}, walls=${indexObj.counts.walls}, plugins=${indexObj.counts.plugins})`)
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

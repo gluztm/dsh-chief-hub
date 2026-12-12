@@ -16,27 +16,28 @@ import { triageIssueContent } from './triage-issue.mjs'
 // 1. Full repository seed validation passes
 const repoReport = validateRepository({ hubRoot: HUB_ROOT })
 assert.equal(repoReport.ok, true, `Expected seed repo to pass: ${JSON.stringify(repoReport)}`)
-assert.ok(repoReport.checkedCount >= 14, `Expected >=14 seed items, got ${repoReport.checkedCount}`)
+assert.equal(repoReport.checkedCount, 6)
 
 // 2. Index generation produces deterministic counts
 const index = generateRegistryIndex(HUB_ROOT)
-assert.equal(index.counts.themes, 10)
+assert.equal(index.counts.themes, 1)
 assert.equal(index.counts.prompts, 1)
-assert.equal(index.counts.petPacks, 1)
-assert.equal(index.counts.tavernPacks, 1)
-assert.equal(index.counts.plugins, 1)
+assert.equal(index.counts.walls, 2)
+assert.equal(index.counts.plugins, 2)
+assert.equal(index.themes[0].id, 'eye-care-green')
+assert.equal(index.themes[0].official, true)
 
 // 3. Theme validation: valid & malicious rejections
 const validTheme = validateParsedSubmission('theme', {
   schema: 'custom-skin-v1',
   id: 'valid-sample',
-  name: '晴空蓝',
-  accentHex: '#38bdf8',
-  secondaryHex: '#34d399',
-  warmHex: '#fbbf24',
-  bgTintHex: '#0f172a',
+  name: '晴空绿',
+  accentHex: '#4ea874',
+  secondaryHex: '#6ec492',
+  warmHex: '#d9b85f',
+  bgTintHex: '#0f1b14',
   radius: 'round',
-  ambientGlow: true,
+  ambientGlow: false,
   serifTitle: false,
 })
 assert.equal(validTheme.ok, true)
@@ -45,15 +46,15 @@ const badHex = validateParsedSubmission('theme', {
   schema: 'custom-skin-v1',
   name: 'Bad Hex',
   accentHex: 'red; background: url(https://evil.test)',
-  bgTintHex: '#0f172a',
+  bgTintHex: '#0f1b14',
 })
 assert.equal(badHex.ok, false)
 
 const xssTheme = validateParsedSubmission('theme', {
   schema: 'custom-skin-v1',
   name: 'XSS Theme',
-  accentHex: '#38bdf8',
-  bgTintHex: '#0f172a',
+  accentHex: '#4ea874',
+  bgTintHex: '#0f1b14',
   moodNote: '<script>alert(1)</script>',
 })
 assert.equal(xssTheme.ok, false)
@@ -61,8 +62,8 @@ assert.equal(xssTheme.ok, false)
 const cssImportTheme = validateParsedSubmission('theme', {
   schema: 'custom-skin-v1',
   name: 'CSS Inject',
-  accentHex: '#38bdf8',
-  bgTintHex: '#0f172a',
+  accentHex: '#4ea874',
+  bgTintHex: '#0f1b14',
   moodNote: '@import url(https://evil.test/x.css)',
 })
 assert.equal(cssImportTheme.ok, false)
@@ -87,19 +88,29 @@ const badPrompt = validateParsedSubmission('prompt', {
 })
 assert.equal(badPrompt.ok, false)
 
-// 6. Pet pack path traversal rejection
-const badPet = validateParsedSubmission('pet', {
-  schema: 'chief-pet-pack/v1',
-  name: 'Bad Pet',
-  states: {
-    idle: { sprite: '../../etc/passwd' },
-  },
+// 6. Guard Wall validation
+const validWall = validateParsedSubmission('wall', {
+  schema: 'guard-wall/v1',
+  id: 'block-force-push',
+  title: '禁止强推',
+  ruleType: 'forbid_cmd',
+  patterns: ['git push --force'],
+  scope: 'global',
+  reason: '防止覆盖远程提交历史',
 })
-assert.equal(badPet.ok, false)
+assert.equal(validWall.ok, true)
 
-// 7. Issue triage simulation (matching diy-workshop.js payload format)
+const badWall = validateParsedSubmission('wall', {
+  schema: 'guard-wall/v1',
+  title: 'Bad Rule',
+  ruleType: 'bypass_all',
+  patterns: [],
+})
+assert.equal(badWall.ok, false)
+
+// 7. Issue triage simulation
 const goodIssue = triageIssueContent({
-  title: '[Community Theme] 雾蓝微光',
+  title: '[Community Theme] 竹影护眼绿',
   issueNumber: 42,
   body: [
     '### 类型',
@@ -109,16 +120,16 @@ const goodIssue = triageIssueContent({
     '```json',
     JSON.stringify({
       schema: 'custom-skin-v1',
-      name: '雾蓝微光',
-      nameEn: 'Mist Glow',
-      accentHex: '#60a5fa',
-      secondaryHex: '#34d399',
-      warmHex: '#fbbf24',
-      bgTintHex: '#0f172a',
-      ambientGlow: true,
+      name: '竹影护眼绿',
+      nameEn: 'Bamboo Green',
+      accentHex: '#4ea874',
+      secondaryHex: '#6ec492',
+      warmHex: '#d9b85f',
+      bgTintHex: '#0f1b14',
+      ambientGlow: false,
       radius: 'round',
       serifTitle: false,
-      moodNote: '柔和雾蓝护眼夜色',
+      moodNote: '柔和护眼竹绿',
     }, null, 2),
     '```',
   ].join('\n'),
@@ -126,11 +137,21 @@ const goodIssue = triageIssueContent({
 assert.equal(goodIssue.ok, true)
 assert.equal(goodIssue.category, 'theme')
 assert.equal(goodIssue.label, 'community-theme')
-assert.equal(goodIssue.targetPath, 'themes/mist-glow.json')
+assert.equal(goodIssue.targetPath, 'themes/bamboo-green.json')
+
+const wallIssue = triageIssueContent({
+  title: '[Community Guard Wall] 禁改主分支',
+  issueNumber: 43,
+  body: '```json\n{"schema":"guard-wall/v1","id":"no-main-force","title":"禁强推主分支","ruleType":"forbid_cmd","patterns":["git push -f"]}\n```',
+})
+assert.equal(wallIssue.ok, true)
+assert.equal(wallIssue.category, 'wall')
+assert.equal(wallIssue.label, 'community-wall')
+assert.equal(wallIssue.targetPath, 'walls/no-main-force.json')
 
 const duplicateIssue = triageIssueContent({
-  title: '[Community Theme] Tide',
-  body: '```json\n{"schema":"custom-skin-v1","id":"tide","name":"潮汐蓝","accentHex":"#7aaaf0","bgTintHex":"#0b1420"}\n```',
+  title: '[Community Theme] Eye-Care Green',
+  body: '```json\n{"schema":"custom-skin-v1","id":"eye-care-green","name":"护眼柔绿","accentHex":"#4ea874","bgTintHex":"#0f1b14"}\n```',
 })
 assert.equal(duplicateIssue.ok, false)
 

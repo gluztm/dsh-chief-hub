@@ -26,8 +26,7 @@ export const LOCAL_HTTP_RE = /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d{1,5})
 export const CATEGORY_DIRS = {
   theme: 'themes',
   prompt: 'prompts',
-  pet: 'pet-packs',
-  tavern: 'tavern-packs',
+  wall: 'walls',
   plugin: 'registry',
 }
 
@@ -42,6 +41,9 @@ export const PROMPT_VAR_WHITELIST = new Set([
   'user_profile',
   'memory_count',
 ])
+
+const ALLOWED_WALL_RULE_TYPES = new Set(['forbid_cmd', 'forbid_path', 'forbid_tool'])
+const ALLOWED_WALL_SCOPES = new Set(['global', 'workspace'])
 
 const SENSITIVE_KEY_RE = /^(?:api[_-]?key|wake[_-]?api[_-]?key|secret|access[_-]?token|auth[_-]?token|bot[_-]?token|telegram[_-]?bot[_-]?token|webhook[_-]?url|password|passwd|cookie|private[_-]?key|extra[_-]?headers[_-]?json)$/i
 
@@ -115,21 +117,6 @@ function scanSecurityTree(node, keyPath, errors) {
   }
 }
 
-function validateSafeRelAssetPath(val, fieldPath, errors) {
-  if (typeof val !== 'string' || !val.trim()) {
-    errors.push(`${fieldPath}: expected non-empty relative asset path`)
-    return
-  }
-  const s = val.trim()
-  if (/^(?:[a-z]+:|\/\/)/i.test(s) || s.startsWith('/')) {
-    errors.push(`${fieldPath}: external or absolute path "${s}" is forbidden (relative path only)`)
-    return
-  }
-  if (s.includes('..') || s.includes('\\')) {
-    errors.push(`${fieldPath}: path traversal or backslash "${s}" is forbidden`)
-  }
-}
-
 function validateTheme(obj, slug, errors) {
   if (obj.schema && obj.schema !== 'custom-skin-v1') {
     errors.push(`themes: expected schema "custom-skin-v1", got "${obj.schema}"`)
@@ -163,7 +150,7 @@ function validateTheme(obj, slug, errors) {
     }
   }
   if (obj.radius !== undefined && !['round', 'medium', 'sharp'].includes(String(obj.radius))) {
-    errors.push(`themes: "radius" must be "round", "medium", or "sharp"`)
+    errors.push('themes: "radius" must be "round", "medium", or "sharp"')
   }
   if (obj.ambientGlow !== undefined && typeof obj.ambientGlow !== 'boolean') {
     errors.push('themes: "ambientGlow" must be boolean')
@@ -215,40 +202,31 @@ function validatePrompt(obj, slug, errors) {
   return String(obj.id || slug)
 }
 
-function validatePetPack(obj, slug, errors) {
-  if (obj.schema !== 'chief-pet-pack/v1') {
-    errors.push(`pet-packs: expected schema "chief-pet-pack/v1", got "${obj.schema || '(missing)'}"`)
+function validateGuardWall(obj, slug, errors) {
+  if (obj.schema !== 'guard-wall/v1') {
+    errors.push(`walls: expected schema "guard-wall/v1", got "${obj.schema || '(missing)'}"`)
   }
-  if (typeof obj.name !== 'string' || !obj.name.trim()) {
-    errors.push('pet-packs: "name" must be a non-empty string')
+  const title = obj.title || obj.name
+  if (typeof title !== 'string' || !title.trim()) {
+    errors.push('walls: "title" (or "name") must be a non-empty string')
   }
-  if (Array.isArray(obj.states)) {
-    if (obj.states.length === 0) errors.push('pet-packs: "states" array must not be empty')
-  } else if (isPlainObject(obj.states)) {
-    const entries = Object.entries(obj.states)
-    if (entries.length === 0) errors.push('pet-packs: "states" object must not be empty')
-    for (const [st, spec] of entries) {
-      if (isPlainObject(spec) && spec.sprite !== undefined) {
-        validateSafeRelAssetPath(spec.sprite, `states.${st}.sprite`, errors)
+  if (!ALLOWED_WALL_RULE_TYPES.has(obj.ruleType)) {
+    errors.push(`walls: "ruleType" must be one of forbid_cmd, forbid_path, forbid_tool (got "${obj.ruleType || '(missing)'}")`)
+  }
+  if (!Array.isArray(obj.patterns) || obj.patterns.length === 0) {
+    errors.push('walls: "patterns" must be a non-empty array of strings')
+  } else {
+    if (obj.patterns.length > 20) {
+      errors.push(`walls: "patterns" cannot exceed 20 entries (got ${obj.patterns.length})`)
+    }
+    for (let i = 0; i < obj.patterns.length; i += 1) {
+      if (typeof obj.patterns[i] !== 'string' || !obj.patterns[i].trim()) {
+        errors.push(`walls: patterns[${i}] must be a non-empty string`)
       }
     }
-  } else {
-    errors.push('pet-packs: "states" must be an object or array')
   }
-  return String(obj.id || slug)
-}
-
-function validateTavernPack(obj, slug, errors) {
-  if (obj.schema !== 'chief-tavern-pack/v1') {
-    errors.push(`tavern-packs: expected schema "chief-tavern-pack/v1", got "${obj.schema || '(missing)'}"`)
-  }
-  if (typeof obj.name !== 'string' || !obj.name.trim()) {
-    errors.push('tavern-packs: "name" must be a non-empty string')
-  }
-  if (isPlainObject(obj.expressions)) {
-    for (const [expr, p] of Object.entries(obj.expressions)) {
-      validateSafeRelAssetPath(p, `expressions.${expr}`, errors)
-    }
+  if (obj.scope !== undefined && !ALLOWED_WALL_SCOPES.has(obj.scope)) {
+    errors.push(`walls: "scope" must be "global" or "workspace" (got "${obj.scope}")`)
   }
   return String(obj.id || slug)
 }
@@ -257,7 +235,6 @@ function validateRegistryEntry(obj, slug, errors) {
   const allowedSchemas = new Set([
     'dsh-chief.extension/v1',
     'stt-provider/v1',
-    'chief-tavern-pack/v1',
   ])
   if (!allowedSchemas.has(obj.schema)) {
     errors.push(`registry: unsupported schema "${obj.schema || '(missing)'}"`)
@@ -290,8 +267,7 @@ export function validateParsedSubmission(category, obj, slug = 'submission') {
   let id = slug
   if (category === 'theme') id = validateTheme(obj, slug, errors)
   else if (category === 'prompt') id = validatePrompt(obj, slug, errors)
-  else if (category === 'pet') id = validatePetPack(obj, slug, errors)
-  else if (category === 'tavern') id = validateTavernPack(obj, slug, errors)
+  else if (category === 'wall') id = validateGuardWall(obj, slug, errors)
   else if (category === 'plugin') id = validateRegistryEntry(obj, slug, errors)
   else errors.push(`Unknown category "${category}"`)
 
@@ -350,7 +326,7 @@ export function listAllSubmissionFiles(hubRoot = HUB_ROOT) {
 
 export function validateRepository({ hubRoot = HUB_ROOT, targetRelFiles = null } = {}) {
   const allRelFiles = listAllSubmissionFiles(hubRoot)
-  const idMap = new Map() // `${category}:${id}` -> [relPath]
+  const idMap = new Map()
   const results = []
   const targetsSet = Array.isArray(targetRelFiles) && targetRelFiles.length > 0
     ? new Set(targetRelFiles.map(toPosixRel))

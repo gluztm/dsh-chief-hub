@@ -4,6 +4,7 @@
   "id": "concise-engineer",
   "name": "精简工程搭档模板",
   "nameEn": "Concise Engineering Partner",
+  "official": true,
   "author": "@gluztm",
   "description": "强调先结论后依据、低噪声记忆召回引导词示范包",
   "prompts": {
