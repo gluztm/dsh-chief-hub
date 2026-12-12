@@ -1,0 +1,25 @@
+name: 📝 投稿提示词包 / Submit Prompts
+description: 投稿 PROMPTS.json 记忆整理或召回提示词覆盖包
+title: "[Community Prompts] "
+labels: ["community-prompt"]
+body:
+  - type: textarea
+    id: payload
+    attributes:
+      label: 提示词 JSON (`PROMPTS.json`)
+      value: |
+        ```json
+        {
+          "schema": "PROMPTS.json",
+          "version": 1,
+          "id": "my-prompt-pack",
+          "name": "我的提示词包",
+          "author": "@your-github",
+          "description": "适用风格说明",
+          "prompts": {
+            "recall_inject": "以下是截至 {{current_date}} 检索到的 {{memory_count}} 条高相关线索："
+          }
+        }
+        ```
+    validations:
+      required: true

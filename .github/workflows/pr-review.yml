@@ -1,0 +1,187 @@
+name: PR Auto-Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check scope, validate submissions & report
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { execFileSync } = require('node:child_process');
+            const pr = context.payload.pull_request;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            // Determine maintainer write access (fail-open only if lookup fails? No: fail-closed for path guard, fail-soft for comments)
+            let isMaintainer = false;
+            try {
+              const perm = await github.rest.repos.getCollaboratorPermissionLevel({
+                owner,
+                repo,
+                username: pr.user.login,
+              });
+              isMaintainer = ['admin', 'write', 'maintain'].includes(perm.data.permission);
+            } catch {
+              isMaintainer = false;
+            }
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+
+            const changedPaths = files.map(f => f.filename);
+            const allowedContentRe = /^(themes|prompts|pet-packs|tavern-packs|registry)\/[^/]+\.json$/;
+            const scopeErrors = [];
+            const contentFiles = [];
+
+            for (const f of files) {
+              const p = f.filename;
+              if (p === 'registry/index.json' && !isMaintainer) {
+                scopeErrors.push('`registry/index.json` 由 CI 自动维护，外部 PR 请勿手动修改。');
+                continue;
+              }
+              if (allowedContentRe.test(p) && p !== 'registry/index.json') {
+                if (f.status !== 'removed') contentFiles.push(p);
+                continue;
+              }
+              if (!isMaintainer) {
+                scopeErrors.push(`外部投稿仅允许修改 5 类内容目录 JSON 文件，不允许改动 \`${p}\`。`);
+              }
+            }
+
+            let valReport = { ok: true, checkedCount: 0, passedCount: 0, failedCount: 0, results: [] };
+            if (scopeErrors.length === 0 && contentFiles.length > 0) {
+              // Run validation only after confirming non-maintainers did not touch scripts/
+              let stdout = '';
+              try {
+                stdout = execFileSync(process.execPath, ['scripts/validate-submissions.mjs', '--json', '--files', ...contentFiles], {
+                  encoding: 'utf8',
+                });
+                valReport = JSON.parse(stdout);
+              } catch (err) {
+                const rawOut = (err.stdout && String(err.stdout)) || '';
+                try {
+                  valReport = JSON.parse(rawOut);
+                } catch {
+                  valReport = {
+                    ok: false,
+                    checkedCount: contentFiles.length,
+                    passedCount: 0,
+                    failedCount: contentFiles.length,
+                    results: [{ relPath: contentFiles.join(', '), ok: false, errors: [err.message || 'Validator crashed'] }],
+                  };
+                }
+              }
+            } else if (scopeErrors.length === 0 && isMaintainer) {
+              // Maintainer PR: run full repository validation & index check
+              try {
+                const out = execFileSync(process.execPath, ['scripts/validate-submissions.mjs', '--json'], { encoding: 'utf8' });
+                valReport = JSON.parse(out);
+              } catch (err) {
+                try {
+                  valReport = JSON.parse(String(err.stdout || ''));
+                } catch {
+                  valReport = { ok: false, checkedCount: 0, passedCount: 0, failedCount: 1, results: [{ relPath: '*', ok: false, errors: [err.message] }] };
+                }
+              }
+            }
+
+            const passed = scopeErrors.length === 0 && valReport.ok;
+            const catLabelMap = {
+              theme: 'community-theme',
+              prompt: 'community-prompt',
+              pet: 'community-pet',
+              tavern: 'community-tavern',
+              plugin: 'community-plugin',
+            };
+            const desiredLabels = new Set();
+            for (const r of valReport.results || []) {
+              if (r.category && catLabelMap[r.category]) desiredLabels.add(catLabelMap[r.category]);
+            }
+            desiredLabels.add(passed ? 'auto-check:passed' : 'auto-check:failed');
+            const onlyThemes = contentFiles.length > 0 && (valReport.results || []).every(r => r.category === 'theme');
+            if (passed && onlyThemes) desiredLabels.add('ready-to-merge');
+            else if (passed && contentFiles.length > 0) desiredLabels.add('needs-review');
+
+            const marker = '<!-- dsh-chief-hub-pr-review -->';
+            const lines = [
+              marker,
+              passed ? '### 自动审核通过' : '### 自动审核未通过',
+              '',
+              `- **变更文件数**：${changedPaths.length}`,
+              `- **校验结果**：通过 ${valReport.passedCount} / ${valReport.checkedCount}`,
+              '',
+            ];
+            if (scopeErrors.length > 0) {
+              lines.push('**路径权限检查失败**：');
+              for (const e of scopeErrors) lines.push(`- ${e}`);
+              lines.push('');
+            }
+            for (const r of valReport.results || []) {
+              if (r.ok) {
+                lines.push(`- ✅ \`${r.relPath}\` (\`${r.category}:${r.id}\`)`);
+              } else {
+                lines.push(`- ❌ \`${r.relPath}\`:`);
+                for (const err of r.errors || []) lines.push(`  - ${err}`);
+              }
+            }
+            const body = lines.join('\n');
+
+            await core.summary.addRaw(body).write();
+
+            // Fork PRs only grant read-only GITHUB_TOKEN; comment/labels are best-effort
+            try {
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner,
+                repo,
+                issue_number: pr.number,
+                per_page: 100,
+              });
+              const existing = comments.find(c => c.body && c.body.includes(marker));
+              if (existing) {
+                await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+              } else {
+                await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+              }
+
+              for (const stale of ['auto-check:passed', 'auto-check:failed', 'ready-to-merge', 'needs-review']) {
+                if (!desiredLabels.has(stale)) {
+                  await github.rest.issues.removeLabel({ owner, repo, issue_number: pr.number, name: stale }).catch(() => {});
+                }
+              }
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: pr.number,
+                labels: [...desiredLabels],
+              });
+            } catch (err) {
+              core.info('Skipping PR comment/label update (likely fork read-only token): ' + err.message);
+            }
+
+            if (!passed) {
+              core.setFailed('PR auto-review checks failed.');
+            }

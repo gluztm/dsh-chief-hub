@@ -1,0 +1,16 @@
+{
+  "schema": "custom-skin-v1",
+  "id": "graphite-mono",
+  "name": "石墨极简",
+  "nameEn": "Graphite",
+  "author": "@gluztm",
+  "tags": ["克制", "极简"],
+  "accentHex": "#7b8ea8",
+  "secondaryHex": "#6db59c",
+  "warmHex": "#cfa668",
+  "bgTintHex": "#15171c",
+  "ambientGlow": false,
+  "radius": "sharp",
+  "serifTitle": false,
+  "moodNote": "克制低饱和石墨银蓝"
+}

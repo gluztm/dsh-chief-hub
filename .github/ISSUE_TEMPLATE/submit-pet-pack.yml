@@ -1,0 +1,23 @@
+name: 🐾 投稿桌宠清单 / Submit Pet Pack
+description: 投稿 chief-pet-pack/v1 桌宠动作帧包清单
+title: "[Community Pet Pack] "
+labels: ["community-pet"]
+body:
+  - type: textarea
+    id: payload
+    attributes:
+      label: 桌宠清单 JSON (`chief-pet-pack/v1`)
+      value: |
+        ```json
+        {
+          "schema": "chief-pet-pack/v1",
+          "id": "my-pet-pack",
+          "name": "我的桌面伴侣",
+          "author": "@your-github",
+          "version": "1.0.0",
+          "format": "spritesheet",
+          "states": ["idle", "working", "blocked", "happy"]
+        }
+        ```
+    validations:
+      required: true

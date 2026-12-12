@@ -1,0 +1,16 @@
+{
+  "schema": "custom-skin-v1",
+  "id": "kyoto-matcha",
+  "name": "京都抹茶",
+  "nameEn": "Kyoto Matcha",
+  "author": "@gluztm",
+  "tags": ["护眼", "书卷"],
+  "accentHex": "#5fa876",
+  "secondaryHex": "#c49a6c",
+  "warmHex": "#e0b86b",
+  "bgTintHex": "#121b15",
+  "ambientGlow": false,
+  "radius": "round",
+  "serifTitle": true,
+  "moodNote": "京都抹茶与原木古纸"
+}

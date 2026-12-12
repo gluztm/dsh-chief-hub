@@ -1,0 +1,16 @@
+{
+  "schema": "custom-skin-v1",
+  "id": "moss-forest",
+  "name": "苔藓森林",
+  "nameEn": "Moss",
+  "author": "@gluztm",
+  "tags": ["自然", "护眼"],
+  "accentHex": "#49b675",
+  "secondaryHex": "#5fb8c9",
+  "warmHex": "#d9b55c",
+  "bgTintHex": "#0e1914",
+  "ambientGlow": false,
+  "radius": "sharp",
+  "serifTitle": false,
+  "moodNote": "深林松绿低疲劳色板"
+}

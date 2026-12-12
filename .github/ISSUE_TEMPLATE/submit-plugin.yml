@@ -1,0 +1,23 @@
+name: 🧩 登记伴侣插件或开放 STT / Submit Plugin or STT
+description: 登记 dsh-chief.extension/v1、stt-provider/v1 或 chief-tavern-pack/v1
+title: "[Community Plugin] "
+labels: ["community-plugin"]
+body:
+  - type: textarea
+    id: payload
+    attributes:
+      label: 插件 / STT 清单 JSON
+      value: |
+        ```json
+        {
+          "schema": "dsh-chief.extension/v1",
+          "id": "my-chief-plugin",
+          "name": "我的伴侣插件",
+          "author": "@your-github",
+          "version": "0.1.0",
+          "repo": "https://github.com/your-name/my-chief-plugin",
+          "capabilities": ["events", "context"]
+        }
+        ```
+    validations:
+      required: true

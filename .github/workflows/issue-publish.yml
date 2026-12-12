@@ -1,0 +1,137 @@
+name: Issue Publish to PR
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  publish:
+    if: ${{ !github.event.issue.pull_request && startsWith(github.event.comment.body, '/publish') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check maintainer permission
+        id: perm
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const user = context.payload.comment.user.login;
+            const res = await github.rest.repos.getCollaboratorPermissionLevel({
+              owner,
+              repo,
+              username: user,
+            });
+            const allowed = ['admin', 'maintain', 'write'].includes(res.data.permission);
+            if (!allowed) {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: context.payload.issue.number,
+                body: `⛔ 仅仓库维护者可执行 \`/publish\`（@${user} 当前权限：\`${res.data.permission}\`）。`,
+              });
+              core.setFailed('Unauthorized /publish caller');
+            }
+
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Materialize submission and open PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const os = require('node:os');
+            const path = require('node:path');
+            const { execFileSync } = require('node:child_process');
+
+            const issue = context.payload.issue;
+            const { owner, repo } = context.repo;
+            const tmpBody = path.join(os.tmpdir(), `issue-${issue.number}.md`);
+            fs.writeFileSync(tmpBody, issue.body || '', 'utf8');
+
+            let result;
+            try {
+              const out = execFileSync(
+                process.execPath,
+                ['scripts/triage-issue.mjs', '--title', issue.title || '', '--body-file', tmpBody, '--issue-number', String(issue.number), '--json'],
+                { encoding: 'utf8' },
+              );
+              result = JSON.parse(out);
+            } catch (err) {
+              try {
+                result = JSON.parse(String(err.stdout || ''));
+              } catch {
+                result = { ok: false, errors: [err.message] };
+              }
+            }
+
+            if (!result.ok || !result.targetPath || !result.normalizedJson) {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issue.number,
+                body: `❌ 无法发布为 PR：初审未通过。\n\n${(result.errors || []).map(e => `- ${e}`).join('\n')}`,
+              });
+              core.setFailed('Issue failed triage before publish');
+              return;
+            }
+
+            const branch = `community/issue-${issue.number}-${result.slug}`;
+            const absTarget = path.resolve(result.targetPath);
+            fs.mkdirSync(path.dirname(absTarget), { recursive: true });
+            fs.writeFileSync(absTarget, result.normalizedJson, 'utf8');
+
+            // Re-validate written file on disk
+            execFileSync(process.execPath, ['scripts/validate-submissions.mjs', '--files', result.targetPath], { stdio: 'inherit' });
+
+            execFileSync('git', ['config', 'user.name', 'github-actions[bot]']);
+            execFileSync('git', ['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com']);
+            execFileSync('git', ['checkout', '-B', branch]);
+            execFileSync('git', ['add', result.targetPath]);
+            execFileSync('git', ['commit', '-m', `feat(${result.category}): add ${result.id} from #${issue.number}`]);
+            execFileSync('git', ['push', '-f', 'origin', branch]);
+
+            const existingPrs = await github.rest.pulls.list({
+              owner,
+              repo,
+              head: `${owner}:${branch}`,
+              state: 'open',
+            });
+
+            let prUrl;
+            if (existingPrs.data.length > 0) {
+              prUrl = existingPrs.data[0].html_url;
+            } else {
+              const created = await github.rest.pulls.create({
+                owner,
+                repo,
+                title: `feat(${result.category}): add ${result.id}`,
+                head: branch,
+                base: 'main',
+                body: [
+                  `Closes #${issue.number}`,
+                  '',
+                  `- 投稿人：@${issue.user.login}`,
+                  `- 文件路径：\`${result.targetPath}\``,
+                  `- 自动化初审：已通过`,
+                ].join('\n'),
+              });
+              prUrl = created.data.html_url;
+            }
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: issue.number,
+              body: `🚀 已自动生成 PR：${prUrl}\n\n文件路径：\`${result.targetPath}\``,
+            });

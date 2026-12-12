@@ -1,0 +1,16 @@
+{
+  "schema": "custom-skin-v1",
+  "id": "amber-sunset",
+  "name": "琥珀落日",
+  "nameEn": "Sunset",
+  "author": "@gluztm",
+  "tags": ["暖橘", "黄昏"],
+  "accentHex": "#eb8a3e",
+  "secondaryHex": "#48b8a6",
+  "warmHex": "#f0c458",
+  "bgTintHex": "#1d1510",
+  "ambientGlow": true,
+  "radius": "round",
+  "serifTitle": false,
+  "moodNote": "琥珀落日与松石青"
+}

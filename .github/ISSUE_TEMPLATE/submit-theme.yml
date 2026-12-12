@@ -1,0 +1,35 @@
+name: 🎨 投稿主题色板 / Submit Theme
+description: 投稿 custom-skin-v1 主题配色（支持自动初审与 /publish 转 PR）
+title: "[Community Theme] "
+labels: ["community-theme"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请粘贴来自 `dsh-chief`「外接 DIY 工坊 → 导出投稿 JSON」的配色 JSON。提交后机器人将在数秒内完成 Schema 与安全扫描。
+  - type: textarea
+    id: payload
+    attributes:
+      label: 主题色板 JSON (`custom-skin-v1`)
+      description: 请保留完整 JSON 格式并确保在 ```json 代码块中
+      value: |
+        ```json
+        {
+          "schema": "custom-skin-v1",
+          "id": "my-theme-slug",
+          "name": "我的主题名称",
+          "nameEn": "My Theme",
+          "author": "@your-github",
+          "tags": ["护眼", "夜色"],
+          "accentHex": "#7aaaf0",
+          "secondaryHex": "#35c98b",
+          "warmHex": "#f2bc68",
+          "bgTintHex": "#0b1420",
+          "ambientGlow": true,
+          "radius": "round",
+          "serifTitle": false,
+          "moodNote": "一句话说明色彩搭配"
+        }
+        ```
+    validations:
+      required: true
