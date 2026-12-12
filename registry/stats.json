@@ -11,21 +11,13 @@
       "discussionNumber": 1,
       "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/1"
     },
-    "registry/local-whisper-stt.json": {
-      "likes": 1,
-      "upvotes": 1,
+    "registry/memory-keeper-vault-readonly.json": {
+      "likes": 0,
+      "upvotes": 0,
       "reactions": 0,
       "comments": 0,
-      "discussionNumber": 2,
-      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/2"
-    },
-    "registry/siliconflow-sensevoice-stt.json": {
-      "likes": 1,
-      "upvotes": 1,
-      "reactions": 0,
-      "comments": 0,
-      "discussionNumber": 3,
-      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/3"
+      "discussionNumber": 7,
+      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/7"
     },
     "themes/eye-care-green.json": {
       "likes": 1,
@@ -50,6 +42,30 @@
       "comments": 0,
       "discussionNumber": 6,
       "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/6"
+    },
+    "walls/git-safety-shield.json": {
+      "likes": 0,
+      "upvotes": 0,
+      "reactions": 0,
+      "comments": 0,
+      "discussionNumber": 8,
+      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/8"
+    },
+    "walls/readonly-audit-shield.json": {
+      "likes": 0,
+      "upvotes": 0,
+      "reactions": 0,
+      "comments": 0,
+      "discussionNumber": 9,
+      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/9"
+    },
+    "walls/secret-files-shield.json": {
+      "likes": 0,
+      "upvotes": 0,
+      "reactions": 0,
+      "comments": 0,
+      "discussionNumber": 10,
+      "discussionUrl": "https://github.com/gluztm/dsh-chief-hub/discussions/10"
     }
   }
 }
