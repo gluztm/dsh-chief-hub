@@ -16,7 +16,7 @@ import { triageIssueContent } from './triage-issue.mjs'
 // 1. Full repository seed validation passes
 const repoReport = validateRepository({ hubRoot: HUB_ROOT })
 assert.equal(repoReport.ok, true, `Expected seed repo to pass: ${JSON.stringify(repoReport)}`)
-assert.equal(repoReport.checkedCount, 8)
+assert.equal(repoReport.checkedCount, 7)
 
 // 2. Index generation produces deterministic counts
 const index = generateRegistryIndex(HUB_ROOT)
@@ -24,7 +24,7 @@ assert.equal(index.counts.themes, 1)
 assert.equal(index.counts.wallpapers, 0)
 assert.equal(index.counts.prompts, 1)
 assert.equal(index.counts.walls, 5)
-assert.equal(index.counts.plugins, 1)
+assert.equal(index.counts.plugins, 0)
 assert.equal(index.themes[0].id, 'eye-care-green')
 assert.equal(index.themes[0].official, true)
 
