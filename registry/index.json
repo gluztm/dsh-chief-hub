@@ -6,7 +6,7 @@
     "wallpapers": 0,
     "prompts": 1,
     "walls": 5,
-    "plugins": 1
+    "plugins": 0
   },
   "themes": [
     {
@@ -205,24 +205,5 @@
       "reason": "保护密码、密钥与凭据文件，防止 AI 误读泄露或误改"
     }
   ],
-  "plugins": [
-    {
-      "id": "dsh-guard",
-      "slug": "dsh-guard",
-      "name": "DSH Guard 守护控制面（双端健康 / 用量 / 路由 / 参谋长联动）",
-      "nameEn": "DSH Guard Companion Control Plane",
-      "official": true,
-      "author": "@gluztm",
-      "schema": "dsh-chief.extension/v1",
-      "likes": 0,
-      "comments": 0,
-      "updatedAt": 1798450165000,
-      "path": "registry/dsh-guard.json",
-      "rawUrl": "https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/registry/dsh-guard.json",
-      "version": "2.9.0",
-      "repo": "https://github.com/gluztm/DSHGuard",
-      "npm": "@gluztm/dsh-guard",
-      "description": "面向 DSH 0.3.x / 0.4.x 与 dsh-chief 4.0（dsh-chief.extension/v1）的跨平台守护控制面：通过 dshGuard 服务与 Pipe A 实时向参谋长同步脱敏健康、上下文负荷、24h 用量与待审变更单/工单，在专家设置与 DIY 工坊提供实时态势卡片，并提供右侧栏与 CLI 一站式运维。"
-    }
-  ]
+  "plugins": []
 }
